@@ -9,21 +9,18 @@ A technical guide for an AI coding assistant working in the Kaysin website repos
 - GitHub is connected to Cloudflare. A push or merge may deploy the public site. Do not publish without explicit approval and a confirmed target.
 - Never request, print, commit, or paste secrets, `.env` files, API keys, or Cloudflare credentials into an AI chat. Spotify credentials are server-side secrets, never `PUBLIC_` variables.
 - Do not invent releases, track URLs, event dates, quotes, artist credits, or endorsements. Obtain exact information from the owner or a trustworthy source.
-- Preview the affected change at relevant sizes, run the project build when appropriate, and report exactly what was verified. A successful build does not prove a deployment is live.
+- Do not install Node.js, npm, dependencies or local development tools, run a local server, or require a local build for routine edits. The intended workflow is an edit in the existing checkout, GitHub push, then Cloudflare build and deployment.
+- Review the exact diff with the owner before pushing unless they explicitly authorize publishing. Be honest that source review is not a rendered preview. Check the actual live result after deployment where possible and report what remains unverified.
 
-## Stack and commands
+## Existing checkout and publishing workflow
 
 The site uses Astro 7 with React islands. The build emits static assets into `dist/`. The Cloudflare Worker in `worker/spotify.mjs` handles `/api/spotify/releases` and serves the asset binding. The public site is `https://kaysin.com/`.
 
-With Node.js 22.23.4 or newer and npm:
+Use the existing website folder on the owner's laptop, not a new clone. Check Git status and fetch the remote before making changes. Preserve unrelated work, do not overwrite local changes, and stop if the checkout is out of date or there is a conflict you cannot safely resolve. Edit only the requested files; show the owner the diff in plain language.
 
-```sh
-npm ci
-npm run dev
-npm run build
-```
+After explicit approval to publish, commit only the approved files and push to GitHub `main`. A push to `main` triggers the Cloudflare production build and deployment, so it is not a preview. Check the GitHub Workers Builds result and then the affected page on `https://kaysin.com/`. Report pending or failed builds and any live checks you could not perform; do not claim that a push alone proves deployment succeeded. If push access is missing or the push is rejected, stop and explain. Do not force-push.
 
-The local dev server runs at `http://127.0.0.1:4300/`. Do not edit generated `dist/`, `.astro/`, or `node_modules/`. The repository has no `npm run deploy` script or production Wrangler configuration. Deployment is connected through GitHub and Cloudflare; verify branch, target, environment variables, Worker configuration and permissions before publishing. Never assume local preview settings match production.
+No local Node.js, npm, dependency installation, development server, or local build is required for routine content updates. Do not edit generated `dist/`, `.astro/`, or `node_modules/`. For visual or interactive changes that cannot be judged from source, explain the lack of a pre-publish preview and recommend maintainer help rather than claiming the design was checked. No credentials should be pasted into chat.
 
 ## Where to edit
 
@@ -58,12 +55,12 @@ The visible About section uses `src/data/about.js`, not the older bio values in 
 
 ## Publishing and metadata
 
-Before any authorized deployment, confirm the production branch and the actual Cloudflare build and Worker settings. The Spotify endpoint requires the appropriate asset binding and server-side environment configuration. Never add secrets to the repository. A static-only deployment does not by itself provide the Spotify Worker endpoint.
+The production workflow builds and deploys changes pushed to `main`. Routine edits do not require changing Cloudflare, Worker, DNS, or deployment configuration. The Spotify endpoint requires its existing Worker and server-side settings; never add secrets to the repository.
 
 Review `PUBLIC_SITE_URL`, `PUBLIC_ALLOW_INDEXING`, canonical and Open Graph URLs, `public/robots.txt`, and sitemap together. The repository's default build settings may retain review-site restrictions; check the actual production configuration and output instead of assuming indexing is enabled. Verify the exact live hostname after deployment.
 
 ## Example request
 
-> Update the second paragraph of the About section using the text below. Edit `src/data/about.js` only, preserve the press-kit link and layout, show the result in local preview and report what you checked. Do not push or deploy.
+> Read both editing guides. Update the second paragraph of the About section using the text below. Edit `src/data/about.js` only, preserve the press-kit link and layout, and show me the changed text. Do not install Node.js or npm. Wait for my approval before pushing to GitHub `main`; after the push, check the Cloudflare build and the live page, and report what you could not verify.
 >
 > [Approved replacement text]

@@ -4,7 +4,9 @@ Astro static site with React islands for Kaysin. The review site at `kaysin-8.si
 
 ## Run and deploy
 
-With Node.js 22, run `npm ci`, then `npm run dev` (http://127.0.0.1:4300) or `npm run build` (output: `dist/`).
+For routine client edits, use the existing repository with an AI coding assistant and follow the [Website Editing Guide](docs/Kaysin-Website-Editing-Guide.md). No local Node.js, npm, dependency installation, or preview server is needed: approved changes are pushed to GitHub and Cloudflare builds and deploys them.
+
+Developers who need a local environment can use Node.js 22.23.4 or newer, then `npm ci`, `npm run dev` (http://127.0.0.1:4300), or `npm run build` (output: `dist/`). This is optional and not part of the client's routine editing workflow.
 
 GitHub is connected to the Cloudflare deployment workflow. Confirm the branch and deployment target before pushing or merging, as a push may publish changes. To retain the live Spotify catalog, the Worker must use `worker/spotify.mjs` as its entry point, bind `dist/` as `ASSETS`, and route `/api/*` through the Worker first. Verify the actual Cloudflare settings before changing them.
 

@@ -6,20 +6,20 @@ A practical guide to updating your website with an AI coding assistant.
 
 ## Before you start
 
-Your website is built with Astro and React and hosted using Cloudflare. It is a custom website, not a Squarespace site. An AI coding assistant can help make changes to the source files, but it needs a copy of the GitHub repository and a working development environment.
+Your website is built with Astro and React and hosted using Cloudflare. It is a custom website, not a Squarespace site. Your website repository is already on your laptop. Open that folder in your AI coding assistant when you want to make an update.
 
-The public site is [kaysin.com](https://kaysin.com/). Changes to a local copy do not publish by themselves. GitHub is connected to the deployment workflow, so confirm which branch triggers deployment before pushing or merging changes.
+The public site is [kaysin.com](https://kaysin.com/). You do not need to install Node.js, npm, or other web-development tools to make routine edits. Your assistant can edit the files in the existing folder and push approved changes to GitHub. Cloudflare builds and deploys changes pushed to `main`.
 
 **Protect your accounts:** never paste API keys, passwords, Cloudflare tokens, or the contents of an `.env` file into an AI chat. Ask the site maintainer for help if a change requires credentials or account settings.
 
 ## The simplest way to request an edit
 
-1. Open the website project in your chosen coding assistant.
-2. Give it this guide and describe one specific change. Supply the exact new wording, link, or image.
-3. Ask it to preserve the existing design and not publish anything.
-4. Review the change in a local preview. Test the affected link or control, and check it on both a narrow and a wide screen.
-5. Ask the assistant to run the production build and report what it actually tested. A successful build does not replace looking at the page.
-6. Approve the change before it is published. Confirm the exact website address and deployment target with the maintainer.
+1. Open the existing website folder in your coding assistant and ask it to read this guide and `docs/AI-EDITING-GUIDE.md`.
+2. Tell it what you want changed. Provide the exact wording, link, or image and ask it to leave everything else alone.
+3. Ask it to show you the changed text and files. There is no local website preview in this workflow, so a file review does not show exactly how the page will look.
+4. When you are ready to publish, tell the assistant to commit the approved files and push to GitHub `main`. Pushing to `main` starts the Cloudflare build and can update the live site.
+5. Ask the assistant to check the GitHub build status. Once deployment succeeds, open [kaysin.com](https://kaysin.com/) and check the actual change. For visual changes, look on your phone and laptop if possible.
+6. If the build fails, or the live result is wrong, ask the assistant to report what happened. The last successful deployment may still be live. For a complicated visual or interactive change, contact the maintainer rather than relying on a blind edit.
 
 AI can make mistakes or change more than requested. Keep a backup or version-controlled copy before editing, and review the result before publishing.
 
@@ -47,13 +47,13 @@ Replace the text in brackets with the details you want to use.
 
 ### Update your biography
 
-> Update the About section of the Kaysin website. Replace the second paragraph in `src/data/about.js` with the text below. Leave the other paragraphs, design and press-kit link unchanged. Show me the change in a local preview and run `npm run build`. Do not publish.
+> Read the editing guides, then update the About section. Replace the second paragraph in `src/data/about.js` with the text below. Leave everything else unchanged. Show me the changed text and wait for my approval before pushing to GitHub. Do not install Node.js or npm.
 >
 > [Paste the approved paragraph here.]
 
 ### Change a link or email
 
-> Update the booking email in `src/data/site.js` to [new email address]. Check that the footer and navigation use the correct address. Preserve the rest of the site, preview the result and run `npm run build`. Do not publish.
+> Update the booking email in `src/data/site.js` to [new email address]. Check the source for where it is used, preserve the rest of the site and show me the changes. Wait for my approval before pushing.
 
 ### Replace your press kit
 
@@ -61,7 +61,7 @@ Replace the text in brackets with the details you want to use.
 
 ### Replace a photo
 
-> Replace [describe the existing photo] with the image at [file path]. Keep the existing layout and crop as close as possible. Check the result on mobile and desktop, run `npm run build`, and do not publish.
+> Replace [describe the existing photo] with the image at [file path]. Keep the layout and crop as close as possible. Show me the changed files and wait for my approval before pushing. Tell me if you cannot check the appearance without a preview.
 
 ### Change a music link
 
@@ -69,7 +69,7 @@ Replace the text in brackets with the details you want to use.
 
 ### Make a small design adjustment
 
-> On [page and section], change [specific spacing, text size, colour or placement]. Keep the rest of the site unchanged, including the hero, mobile menu, music players and newsletter. Show before-and-after previews at mobile and desktop sizes and run `npm run build`. Do not publish.
+> On [page and section], change [specific spacing, text size, colour or placement]. Keep the rest of the site unchanged. Show me the changed files and wait for my approval before pushing. Tell me what you cannot verify without a preview.
 
 ## Music and shows
 
@@ -87,25 +87,13 @@ Tour dates come from Bandsintown. Add or update an event there rather than askin
 - Keep the newsletter form and its dismissal behaviour. Signup delivery is handled by Mailchimp.
 - Keep the existing colours, typography and responsive layout unless you approve a design change.
 - Keep real artist credits, links and event information. Never add invented releases, dates or quotes.
-- Preserve the review site's search-engine restrictions. Production metadata and indexing must be checked separately.
+- Do not change search-engine settings, production metadata, or domain settings as part of a routine edit.
 
-## Previewing and building
+## Publishing without a development setup
 
-From a properly set up copy of the project:
+Your assistant works in the repository already on your laptop. It does not need to install Node.js, npm, dependencies, or a local preview server. After you approve a change, it can commit and push the approved files to GitHub `main`. Cloudflare then builds and deploys the site automatically. The push is the publishing step, not a separate draft or preview.
 
-```sh
-npm run dev
-```
-
-Open `http://127.0.0.1:4300/` to review the site locally. To check that the project builds:
-
-```sh
-npm run build
-```
-
-A development preview can show saved catalog data rather than the live Spotify catalog. That is not by itself proof that the live integration has failed.
-
-**Publishing changes:** GitHub is connected to the deployment workflow. Confirm the production branch and Cloudflare target before pushing or merging, and check the live site after deployment. This repository does not provide an `npm run deploy` command.
+Ask the assistant to check whether the Cloudflare build succeeded, then check the change on [kaysin.com](https://kaysin.com/). It should never claim to have previewed or tested something it has not actually seen. If GitHub access is missing, a push is rejected, or the build fails, have it explain the problem rather than installing tools or guessing. If the change is risky or needs visual review before it goes live, contact the maintainer.
 
 ## Support and outside services
 
