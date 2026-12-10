@@ -1,0 +1,49 @@
+---
+import '../globals.css';
+import '../interactions.css';
+import '../hybrid.css';
+import '../hero-menu.css';
+import '../page-transitions.css';
+const { title = 'Kaysin | Music, Live Sets & Shows', description = 'Explore music, live sets and upcoming shows from Los Angeles DJ, producer and A&R Kaysin.', social = true, jsonLd, preloadHero = false, noindex = false, canonicalPath } = Astro.props;
+const siteUrl = Astro.site;
+const pathname = canonicalPath || Astro.url.pathname.replace(/\/?$/, '/');
+const canonical = new URL(pathname, siteUrl).href;
+const socialImage = new URL('/images/kaysin-share-v1.jpg', siteUrl).href;
+// Production opt-in only; review host remains noindex even if the flag is set.
+const indexingEnabled = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true' && siteUrl.hostname !== 'kaysin-8.siftion.com';
+const robots = noindex || !indexingEnabled ? 'noindex, nofollow' : 'index, follow';
+const safeJsonLd = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#131D2A" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    {preloadHero && <link rel="preload" as="image" href="/videos/abq-client-v2-poster.jpg" fetchpriority="high" />}
+    {jsonLd && <script type="application/ld+json" set:html={safeJsonLd} />}
+    {social && <>
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="KAYSIN" />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={socialImage} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Kaysin wordmark over a live DJ performance" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content="Kaysin wordmark over a live DJ performance" />
+    </>}
+    <link rel="icon" href="/icon.png" />
+    <title>{title}</title>
+  </head>
+  <body><slot /></body>
+</html>

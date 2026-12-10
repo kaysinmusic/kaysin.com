@@ -1,0 +1,261 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Navigation from '../components/Navigation.jsx';
+import Footer from '../components/Footer.jsx';
+import { siSpotify, siApple } from 'simple-icons';
+import fallbackCatalog from '../../worker/spotify-catalog-fallback.json';
+import applePreviews from '../../worker/apple-previews.json';
+import { applyCatalogPolicy } from '../../worker/catalog-policy.mjs';
+import verifiedTracks from '../data/releases.json';
+// Render the same verified snapshot that backs the offline API, not the much
+// smaller homepage selection. Keep the exact remix identities used below.
+const remixTracks = {
+  '0FPnHNht0DdoZJrOvCviDg': { title: 'Tell Dem (feat. Dread MC) [Kaysin Remix]', artists: ['Eyes Everywhere'] },
+  '7vGe40ZFlnIgSkiogwLW56': { title: 'The Way (John Summit & Kaysin Remix)', artists: ['John Summit', 'Kaysin', 'Will Taylor (UK)'] },
+  '2j24zy3POqvtnsVTqFhPgv': { title: 'Penetrate (Tough Love & Kaysin Remix)', artists: ['Kaysin', 'Roger That (UK)', 'Tough Love'] },
+  '7zhubj8YZhlqKucNpimvRd': { title: 'Do Your Dance (feat. Kaysin) [Kaysin Remix]', artists: ['Sonickraft', 'Poolhaus', 'Rowetta'] },
+};
+const sortedReleases = applyCatalogPolicy(fallbackCatalog.releases.map(item => {
+  const apple = applePreviews[item.id];
+  const track = remixTracks[item.id];
+  return { ...item, ...(apple || {}), ...(track && apple?.preview && apple?.url ? { ...track, previewTitle: track.title, spotifyIsAlbum: true } : {}) };
+})).sort((a, b) => b.date.localeCompare(a.date));
+const releaseSchema = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Kaysin releases', itemListElement: verifiedTracks.filter(item => item.title && item.spotify && item.art).map((item, index) => ({ '@type': 'ListItem', position: index + 1, item: { '@type': 'MusicRecording', name: item.title, url: item.spotify, image: new URL(item.art, Astro.site).href } })) };
+const signature = items => JSON.stringify(items.map(item => [item.id, item.title, item.artists, item.date, item.art, item.spotify, item.preview || '', item.url || '', item.previewTitle || '', !!item.spotifyIsAlbum]));
+---
+<SiteLayout title="Music | Kaysin" description="Explore Kaysin tracks, EPs and remixes, with links to listen on Spotify and Apple Music." jsonLd={releaseSchema}>
+  <div id="top" class="music-page">
+    <a class="skip-link" href="#music-title">Skip to releases</a>
+    <Navigation onSubpage={true} compactInitially={true} client:load />
+    <main class="music-content">
+      <div class="cd-header" aria-hidden="true"></div>
+      <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="music-spotify" viewBox="0 0 24 24"><path d={siSpotify.path} fill="currentColor" /></symbol><symbol id="music-apple" viewBox="0 0 24 24"><path d={siApple.path} fill="currentColor" /></symbol><symbol id="music-play" viewBox="0 0 24 24"><path d="M8 4.5v15L20 12z" fill="currentColor" /></symbol><symbol id="music-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z" fill="currentColor" /></symbol></svg>
+      <header class="music-heading">
+        <div class="heading-line"><h1 id="music-title" tabindex="-1">Music</h1><p>Tracks, EPs &amp; Remixes<br />From Kaysin</p></div>
+        <div class="sort-control"><label for="music-sort">Sort</label><select id="music-sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select></div>
+      </header>
+      <p class="catalog-status" role="status" aria-live="polite">{sortedReleases.length ? 'Check out all of Kaysin’s releases.' : 'Releases are unavailable. Please try again later.'}</p>
+      <script type="application/json" id="catalog-signature" set:html={JSON.stringify(signature(sortedReleases)).replace(/</g, '\\u003c')} />
+      <ul class="cover-grid" role="list" aria-label="Releases">
+        {sortedReleases.map((release, index) => <li class="cover" data-date={release.date} data-title={release.title} data-preview-title={release.previewTitle || release.title} data-preview={release.preview || ''}>
+          <div class="cover-art">
+            <img src={release.art} alt={`${release.title} cover artwork`} width="800" height="800" loading={index < 5 ? 'eager' : 'lazy'} decoding="async" />
+            {release.preview && <button class="cover-play" type="button" aria-label={`Play preview of ${release.previewTitle || release.title}`} title={`Play preview of ${release.previewTitle || release.title}`}><span class="play-disc"><svg class="play-icon" aria-hidden="true"><use href="#music-play" /></svg><svg class="pause-icon" aria-hidden="true"><use href="#music-pause" /></svg></span><span class="play-label">Play preview</span></button>}
+          </div>
+          <div class="cover-caption"><div class="cover-copy"><h2>{release.title}</h2><p>{release.artists.join(', ')}</p></div><div class="cover-links">
+            {release.spotify && <a href={release.spotify} target="_blank" rel="noopener noreferrer" aria-label={release.spotifyIsAlbum ? `Open release containing ${release.title} on Spotify` : `Listen to ${release.title} on Spotify`}><svg aria-hidden="true"><use href="#music-spotify" /></svg></a>}
+            {release.url && <a href={release.url} target="_blank" rel="noopener noreferrer" aria-label={`Listen to ${release.title} on Apple Music`}><svg aria-hidden="true"><use href="#music-apple" /></svg></a>}
+          </div></div>
+        </li>)}
+      </ul>
+      <button class="catalog-update" type="button" hidden>Show updated releases</button>
+      <p class="preview-status" role="status" aria-live="polite"></p>
+      <noscript><p class="no-script">Showing a saved catalog. Enable JavaScript for updates, sorting and previews.</p></noscript>
+    </main>
+    <Footer />
+  </div>
+</SiteLayout>
+<script>
+  import applePreviews from '../../worker/apple-previews.json';
+  import { applyCatalogPolicy } from '../../worker/catalog-policy.mjs';
+
+  // Exact release IDs and track identities documented in MUSIC-CATALOG-REVIEW.md.
+  // Spotify URLs remain album links; Apple URLs and previews identify the track.
+  const remixTracks = {
+    '0FPnHNht0DdoZJrOvCviDg': { title: 'Tell Dem (feat. Dread MC) [Kaysin Remix]', artists: ['Eyes Everywhere'] },
+    '7vGe40ZFlnIgSkiogwLW56': { title: 'The Way (John Summit & Kaysin Remix)', artists: ['John Summit', 'Kaysin', 'Will Taylor (UK)'] },
+    '2j24zy3POqvtnsVTqFhPgv': { title: 'Penetrate (Tough Love & Kaysin Remix)', artists: ['Kaysin', 'Roger That (UK)', 'Tough Love'] },
+    '7zhubj8YZhlqKucNpimvRd': { title: 'Do Your Dance (feat. Kaysin) [Kaysin Remix]', artists: ['Sonickraft', 'Poolhaus', 'Rowetta'] },
+  };
+  function withVerifiedRemix(item) {
+    const track = remixTracks[item.id];
+    const apple = applePreviews[item.id];
+    return track && apple?.preview && apple?.url
+      ? { ...item, ...track, previewTitle: track.title, preview: apple.preview, url: apple.url, spotifyIsAlbum: true }
+      : item;
+  }
+
+  const grid = document.querySelector('.cover-grid');
+  const sort = document.querySelector('#music-sort');
+  const status = document.querySelector('.preview-status');
+  const catalogStatus = document.querySelector('.catalog-status');
+  const updateButton = document.querySelector('.catalog-update');
+  const initialSignature = JSON.parse(document.querySelector('#catalog-signature').textContent);
+  const signature = items => JSON.stringify(items.map(item => [item.id, item.title, item.artists, item.date, item.art, item.spotify, item.preview || '', item.url || '', item.previewTitle || '', !!item.spotifyIsAlbum]));
+  const covers = Array.from(document.querySelectorAll('.cover'));
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', `#music-${name}`); svg.append(use); return svg;
+  }
+  function safeUrl(value, local = false) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    try { const url = new URL(value, location.origin); return url.protocol === 'https:' || (local && url.origin === location.origin) ? url.href : ''; } catch { return ''; }
+  }
+  function makeCover(item, index) {
+    const li = document.createElement('li'); li.className = 'cover'; li.dataset.date = typeof item.date === 'string' ? item.date : ''; li.dataset.title = item.title; li.dataset.previewTitle = typeof item.previewTitle === 'string' ? item.previewTitle : item.title; li.dataset.preview = safeUrl(item.preview);
+    const art = document.createElement('div'); art.className = 'cover-art';
+    const src = safeUrl(item.art, true);
+    if (src) { const img = document.createElement('img'); img.src = src; img.alt = `${item.title} cover artwork`; img.width = 800; img.height = 800; img.loading = index < 5 ? 'eager' : 'lazy'; img.decoding = 'async'; art.append(img); }
+    if (li.dataset.preview) {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'cover-play'; button.setAttribute('aria-label', `Play preview of ${li.dataset.previewTitle}`); button.title = `Play preview of ${li.dataset.previewTitle}`;
+      const disc = document.createElement('span'); disc.className = 'play-disc'; const play = icon('play'); play.classList.add('play-icon'); const pause = icon('pause'); pause.classList.add('pause-icon'); disc.append(play, pause);
+      const label = document.createElement('span'); label.className = 'play-label'; label.textContent = 'Play preview'; button.append(disc, label); art.append(button);
+    }
+    const caption = document.createElement('div'); caption.className = 'cover-caption'; const copy = document.createElement('div'); copy.className = 'cover-copy';
+    const title = document.createElement('h2'); title.textContent = item.title; const artists = document.createElement('p'); artists.textContent = Array.isArray(item.artists) ? item.artists.filter(x => typeof x === 'string').join(', ') : (typeof item.artists === 'string' ? item.artists : ''); copy.append(title, artists);
+    const links = document.createElement('div'); links.className = 'cover-links';
+    for (const [name, url, service] of [['spotify', safeUrl(item.spotify), 'Spotify'], ['apple', safeUrl(item.url), 'Apple Music']]) { if (!url) continue; const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', name === 'spotify' && item.spotifyIsAlbum ? `Open release containing ${item.title} on Spotify` : `Listen to ${item.title} on ${service}`); a.append(icon(name)); links.append(a); }
+    caption.append(copy, links); li.append(art, caption);
+    // Astro scopes this page's styles with an attribute; apply it to client-created nodes too.
+    const scope = Array.from(grid.attributes).find(attribute => attribute.name.startsWith('data-astro-cid-'));
+    if (scope) for (const element of [li, ...li.querySelectorAll('*')]) element.setAttribute(scope.name, '');
+    return li;
+  }
+  const audio = new Audio();
+  audio.preload = 'none';
+  let active = null;
+  let request = 0;
+  function setState(cover, state) {
+    if (!cover) return;
+    cover.dataset.state = state;
+    const button = cover.querySelector('.cover-play');
+    const label = cover.querySelector('.play-label');
+    const action = state === 'playing' || state === 'loading' ? 'Pause' : 'Play';
+    button.setAttribute('aria-label', `${action} preview of ${cover.dataset.previewTitle || cover.dataset.title}`);
+    button.title = `${action} preview of ${cover.dataset.previewTitle || cover.dataset.title}`;
+    label.textContent = state === 'loading' ? 'Loading…' : `${action} preview`;
+  }
+  sort.addEventListener('change', () => {
+    const direction = sort.value === 'oldest' ? 1 : -1;
+    covers.sort((a, b) => direction * a.dataset.date.localeCompare(b.dataset.date));
+    grid.append(...covers);
+  });
+  grid.addEventListener('click', async event => {
+      const button = event.target.closest('.cover-play');
+      if (!button) return;
+      const cover = button.closest('.cover');
+      if (active === cover && (cover.dataset.state === 'playing' || cover.dataset.state === 'loading')) {
+        ++request;
+        audio.pause();
+        setState(cover, 'paused');
+        return;
+      }
+      const currentRequest = ++request;
+      if (active !== cover) {
+        audio.pause();
+        setState(active, 'paused');
+        active = cover;
+        audio.src = cover.dataset.preview;
+      }
+      setState(cover, 'loading');
+      status.textContent = '';
+      try {
+        await audio.play();
+        if (currentRequest === request && active === cover) setState(cover, 'playing');
+      } catch (error) {
+        if (currentRequest !== request) return;
+        setState(cover, 'error');
+        status.textContent = `Preview unavailable for ${cover.dataset.title}. Try again or listen using the streaming links.`;
+      }
+  });
+  fetch('/api/spotify/releases').then(response => { if (!response.ok) throw new Error('Unavailable'); return response.json(); }).then(data => {
+    if (!Array.isArray(data.releases)) throw new Error('Invalid response');
+    const items = applyCatalogPolicy(data.releases.filter(item => item && typeof item.title === 'string' && item.title.trim()).map(withVerifiedRemix));
+    items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!items.length) { catalogStatus.textContent = covers.length ? 'No current releases reported. Showing saved releases.' : 'No releases are currently available. Please try again later.'; return; }
+    if (signature(items) === initialSignature) return;
+    // Never move cards beneath a visitor while the network response arrives.
+    catalogStatus.textContent = 'Updated releases are available below.';
+    updateButton.hidden = false;
+    updateButton.addEventListener('click', () => {
+      ++request; audio.pause(); active = null;
+      covers.splice(0, covers.length, ...items.map(makeCover));
+      const direction = sort.value === 'oldest' ? 1 : -1;
+      covers.sort((a, b) => direction * a.dataset.date.localeCompare(b.dataset.date));
+      grid.replaceChildren(...covers);
+      updateButton.hidden = true;
+      catalogStatus.textContent = 'Check out all of Kaysin’s releases.';
+    }, { once: true });
+  }).catch(() => {
+    console.warn('Could not update the releases catalog.');
+    if (!covers.length) catalogStatus.textContent = 'Releases are unavailable. Please try again later.';
+  });
+  audio.addEventListener('waiting', () => { if (active && !audio.paused) setState(active, 'loading'); });
+  audio.addEventListener('playing', () => { if (active) setState(active, 'playing'); });
+  audio.addEventListener('ended', () => setState(active, 'paused'));
+  audio.addEventListener('error', () => {
+    if (!active) return;
+    setState(active, 'error');
+    status.textContent = `Preview unavailable for ${active.dataset.title}. Try again or listen using the streaming links.`;
+  });
+</script>
+<style>
+  .music-page { min-height: 100svh; background: var(--navy); color: var(--ice); }
+  .music-content { position: relative; isolation: isolate; padding: 0 0 clamp(80px, 10vw, 150px); }
+  .cd-header { position: absolute; z-index: -1; inset: 0 0 auto; height: clamp(190px, 28vw, 440px); pointer-events: none; background: url('/images/music-cd-row-transparent.png') center top -6.3vw / 100% auto no-repeat; }
+  .music-heading { padding: clamp(130px, 9vw, 160px) 2% 0; }
+  .music-heading h1 { font-size: clamp(4rem, 1.5rem + 5.5vw, 6.75rem); line-height: .95; letter-spacing: -.045em; text-transform: none !important; }
+  .sort-control { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 15px; }
+  .sort-control select { min-height: 38px; padding: 0 28px 0 10px; border: 1px solid var(--periwinkle); border-radius: 0; background: var(--ice); color: var(--navy); font: inherit; cursor: pointer; }
+  .cover-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.1vw, 22px); width: 88.5%; margin: clamp(48px, 4vw, 65px) 0 0 2%; padding: 0; list-style: none; }
+  .cover { position: relative; min-width: 0; aspect-ratio: 1; background: var(--navy); }
+  .cover > img { width: 100%; height: 100%; object-fit: cover; }
+  .cover-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #131D2Acc; opacity: 0; transition: opacity 140ms ease; }
+  .cover:focus-within .cover-overlay, .cover[data-state='playing'] .cover-overlay, .cover[data-state='loading'] .cover-overlay, .cover[data-state='error'] .cover-overlay { opacity: 1; }
+  .cover-play { display: grid; place-items: center; width: 56px; height: 56px; padding: 14px; border-radius: 50%; background: var(--ice); color: var(--navy); }
+  .cover-play svg { width: 100%; height: 100%; }
+  .cover-play .play-icon { margin-left: 3px; }
+  .pause-icon, .cover[data-state='playing'] .play-icon, .cover[data-state='loading'] .play-icon { display: none; }
+  .cover[data-state='playing'] .pause-icon, .cover[data-state='loading'] .pause-icon { display: block; }
+  .cover-state { position: absolute; top: 12px; left: 12px; right: 12px; font-size: 13px; line-height: 1.25; text-align: center; }
+  .cover-links { position: absolute; inset: auto 8px 7px; display: flex; justify-content: center; flex-wrap: wrap; gap: 0 14px; }
+  .cover-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ice); font-size: 13px; text-underline-offset: 3px; }
+  .cover-play:focus-visible, .cover-links a:focus-visible, .sort-control select:focus-visible { outline: 3px solid var(--ice); outline-offset: 3px; }
+  .preview-status, .no-script { margin: 16px 2% 0; font-size: 14px; line-height: 1.4; }
+  .preview-status:empty { display: none; }
+  @media (hover: hover) and (pointer: fine) { .cover:hover .cover-overlay { opacity: 1; } .cover-links a:hover { text-decoration-thickness: 2px; } }
+  @media (hover: none) { .cover-overlay { opacity: 1; background: linear-gradient(transparent 32%, #131D2Acc); } .cover-play { width: 48px; height: 48px; padding: 12px; } }
+  @media (max-width: 1100px) { .cover-grid { width: 96%; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .cover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .music-heading { padding-top: 130px; padding-inline: 16px; } .cover-grid { width: auto; margin-inline: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .cd-header { background-size: auto 240px; background-position: center -38px; } }
+  @media (prefers-reduced-motion: reduce) { .cover-overlay { transition: none; } }
+  :global(html:has(.music-page)), :global(body:has(.music-page)) { background: var(--navy); }
+  .music-content { padding: 0 2% clamp(80px, 10vw, 150px); }
+  .icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .music-heading { padding: clamp(130px, 9vw, 160px) 0 0; }
+  .heading-line { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+  .music-heading h1 { margin: 0; text-transform: uppercase !important; }
+  .heading-line > p { margin: 0 5% 0 0; font-size: 12px; line-height: 1.6; font-weight: 600; letter-spacing: .2em; text-transform: none; }
+  .sort-control { gap: 12px; margin-top: 20px; font-size: 14px; }
+  .sort-control select { appearance: none; -webkit-appearance: none; min-height: 40px; min-width: 145px; padding: 0 40px 0 16px; border: 0; border-radius: 24px; background: #94B0DA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23131D2A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; color: var(--navy); }
+  .catalog-status { margin: 16px 0 0; font-size: 14px; line-height: 1.4; }
+  .catalog-status:empty { display: none; }
+  .catalog-update:not([hidden]) { display: inline-flex; margin-top: 32px; padding: 12px 18px; border: 0; border-radius: 24px; background: var(--periwinkle); color: var(--navy); font: inherit; cursor: pointer; }
+  .catalog-update:focus-visible { outline: 3px solid var(--ice); outline-offset: 3px; }
+  .cover-grid { width: auto; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px clamp(12px, 1.8vw, 26px); margin: clamp(40px, 4vw, 60px) 0 0; }
+  .cover { aspect-ratio: auto; background: none; }
+  .cover-art { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 5px; background: var(--navy); }
+  .cover-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 100%; padding: 12px; border: 0; border-radius: 0; background: #131D2Acc; color: var(--ice); cursor: pointer; opacity: 0; transition: opacity 140ms ease; }
+  .play-disc { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--ice); border-radius: 50%; }
+  .cover-play svg { display: block; width: 24px; height: 24px; }
+  .cover-play .pause-icon, .cover[data-state='playing'] .play-icon, .cover[data-state='loading'] .play-icon { display: none; }
+  .cover[data-state='playing'] .pause-icon, .cover[data-state='loading'] .pause-icon { display: block; }
+  .play-label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .cover-play:focus-visible, .cover[data-state='playing'] .cover-play, .cover[data-state='loading'] .cover-play { opacity: 1; }
+  .cover-caption { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding-top: 12px; }
+  .cover-copy { min-width: 0; overflow-wrap: anywhere; }
+  .cover-copy h2 { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 700; text-transform: none; }
+  .cover-copy p { margin: 5px 0 0; color: var(--periwinkle); font-size: 12px; line-height: 1.4; text-transform: uppercase; }
+  .cover-links { position: static; display: flex; justify-content: start; flex-wrap: nowrap; gap: 0; min-height: 44px; margin-left: -12px; }
+  .cover-links a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ice); }
+  .cover-links svg { width: 20px; height: 20px; }
+  .cover-play:focus-visible { outline: 3px solid var(--ice); outline-offset: -4px; }
+  .preview-status, .no-script { margin-inline: 0; }
+  @media (hover: hover) and (pointer: fine) { .cover-art:hover .cover-play { opacity: 1; } .cover-links a:hover { color: var(--periwinkle); } }
+  @media (hover: none), (pointer: coarse) { .cover-play { width: 100%; height: 100%; opacity: 1; background: linear-gradient(transparent 30%, #131D2Acc); justify-content: end; padding: 12px 12px 14px; } .play-disc { width: 44px; height: 44px; } }
+  @media (max-width: 1100px) { .cover-grid { width: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .cover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .heading-line > p { margin-right: 0; } }
+  @media (max-width: 520px) { .music-content { padding-inline: 16px; } .music-heading { padding-inline: 0; } .heading-line { align-items: start; flex-direction: column; gap: 18px; } .heading-line > p { font-size: 10px; } .cover-grid { margin-inline: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; } }
+  @media (prefers-reduced-motion: reduce) { .cover-play { transition: none; } }
+</style>

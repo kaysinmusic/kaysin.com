@@ -1,0 +1,108 @@
+---
+import { site } from '../data/site.js';
+---
+    <div class="tour-widget">
+      <div class="tour-status" role="status"><span>Loading show dates…</span> <a href={site.bandsintown} target="_blank" rel="noreferrer" hidden>View tour dates on Bandsintown</a></div>
+      <a class="bit-widget-initializer"
+        data-artist-name={`id_${site.bandsintownArtistId}`}
+        data-background-color="rgba(0,0,0,0)"
+        data-separator-color="rgba(19,29,42,0.24)"
+        data-text-color="rgba(19,29,42,1)"
+        data-font="Istok Web"
+        data-auto-style="false"
+        data-display-limit="all"
+        data-display-details="false"
+        data-display-lineup="false"
+        data-social-share-icon="false"
+        data-date-format="MMM D, YYYY"
+        data-date-orientation="horizontal"
+        data-event-ticket-text="Tickets"
+        data-event-ticket-cta-text-color="rgba(220,237,255,1)"
+        data-event-ticket-cta-bg-color="rgba(19,29,42,1)"
+        data-event-ticket-cta-border-color="rgba(19,29,42,1)"
+        data-event-ticket-cta-border-width="1px"
+        data-event-ticket-cta-border-radius="5px"
+        data-event-rsvp-position="hidden"
+        data-follow-section-position="hidden"
+        data-play-my-city-position="hidden"
+        data-play-my-city-cta-text-color="rgba(220,237,255,1)"
+        data-play-my-city-cta-bg-color="rgba(19,29,42,1)"
+        data-play-my-city-cta-border-color="rgba(19,29,42,1)"
+        data-play-my-city-cta-border-radius="5px"
+        data-language="en"
+        href={site.bandsintown}>View tour dates on Bandsintown</a>
+    </div>
+    <script is:inline src="https://widgetv3.bandsintown.com/main.min.js"></script>
+    <script>
+      const widget = document.querySelector('.tour-widget');
+      const status = widget?.querySelector<HTMLElement>('.tour-status');
+      if (widget && status) {
+        const update = () => {
+          const rendered = widget.querySelector('.bit-widget');
+          status.hidden = Boolean(rendered?.textContent?.trim());
+        };
+        const observer = new MutationObserver(update);
+        observer.observe(widget, { childList: true, subtree: true });
+        update();
+        window.setTimeout(() => {
+          if (!status.hidden) {
+            const message = status.querySelector('span');
+            const link = status.querySelector('a');
+            if (message) message.textContent = 'Show dates couldn’t be loaded here.';
+            if (link) link.hidden = false;
+          }
+        }, 10000);
+      }
+    </script>
+
+    <style>
+      .tour-status { margin: 0; padding: 24px 0; max-width: 36rem; font-size: 15px; line-height: 1.5; }
+      .tour-status[hidden] { display: none; }
+
+      /* Bandsintown uses its ipad layout for narrow widget containers. */
+      .tour-widget :global(.bit-widget.bit-layout-ipad .bit-event) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        column-gap: 12px;
+        align-items: center;
+        text-align: left;
+      }
+      .tour-widget :global(.bit-widget.bit-layout-ipad .bit-mobile-date-and-share-wrapper) {
+        grid-column: 1;
+        grid-row: 1;
+        justify-content: flex-start;
+        min-width: 0;
+      }
+      .tour-widget :global(.bit-widget.bit-layout-ipad .bit-event .bit-mobile-date-and-share-wrapper .bit-details) {
+        align-items: flex-start;
+        min-width: 0;
+        text-align: left;
+      }
+      .tour-widget :global(.bit-widget.bit-layout-ipad .bit-mobile-date) {
+        font-size: 14px;
+        line-height: 1.35;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .tour-widget :global(.bit-widget.bit-layout-ipad .bit-details-inner-wrapper) {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .tour-widget :global(.bit-widget.bit-layout-ipad .bit-event .bit-event-buttons) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+        align-items: flex-end;
+        margin: 0;
+      }
+      .tour-widget :global(.bit-widget .bit-event .bit-offers:focus-visible) {
+        outline: 2px solid #131d2a;
+        outline-offset: 3px;
+      }
+    </style>
+
+
