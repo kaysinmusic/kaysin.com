@@ -1,0 +1,13 @@
+{
+  "colors": { "Navy": "#131D2A", "Periwinkle": "#94B0DA", "Ice": "#DCEDFF" },
+  "approvedPairs": [
+    { "bg": "Navy", "fg": "Ice", "ratio": 14.2, "grade": "AAA" },
+    { "bg": "Ice", "fg": "Navy", "ratio": 14.2, "grade": "AAA" },
+    { "bg": "Navy", "fg": "Periwinkle", "ratio": 7.7, "grade": "AA" },
+    { "bg": "Periwinkle", "fg": "Navy", "ratio": 7.7, "grade": "AA" }
+  ],
+  "never": [
+    { "bg": "Ice", "fg": "Periwinkle", "ratio": 1.9, "note": "the accent is invisible on the light canvas" }
+  ],
+  "proportion": { "Ice": 48, "Navy": 40, "Periwinkle": 12 }
+}

@@ -6,7 +6,9 @@ Astro static site with React islands for Kaysin. The review site at `kaysin-8.si
 
 With Node.js 22, run `npm ci`, then `npm run dev` (http://127.0.0.1:4300) or `npm run build` (output: `dist/`).
 
-Deployment is manual and no Worker or domain is configured in this checkout. To retain the live Spotify catalog on Cloudflare, use `worker/spotify.mjs` as the entry point, bind `dist/` as `ASSETS`, and route `/api/*` through the Worker first. Configure static assets with `html_handling: "auto-trailing-slash"` and `not_found_handling: "404-page"`. Verify the exact Worker and domain before deploying.
+GitHub is connected to the Cloudflare deployment workflow. Confirm the branch and deployment target before pushing or merging, as a push may publish changes. To retain the live Spotify catalog, the Worker must use `worker/spotify.mjs` as its entry point, bind `dist/` as `ASSETS`, and route `/api/*` through the Worker first. Verify the actual Cloudflare settings before changing them.
+
+Client guides: [Website Editing Guide](docs/Kaysin-Website-Editing-Guide.md), [AI Editing Guide](docs/AI-EDITING-GUIDE.md), and the [Brand Guidelines](https://kaysin.com/guidelines/).
 
 ## SEO and production cutover
 
