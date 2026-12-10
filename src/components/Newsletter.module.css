@@ -1,0 +1,38 @@
+.widget { position: fixed; z-index: 90; left: max(24px, env(safe-area-inset-left)); bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--newsletter-viewport-bottom, 0px)); width: 48px; height: 48px; color: var(--navy); }
+/* Keep the signup surface clear of the fixed preview controls. */
+:global(body:has(.audio-dock)) .widget, :global(body:has(.audio-player)) .widget { bottom: calc(max(112px, calc(env(safe-area-inset-bottom) + 112px)) + var(--newsletter-viewport-bottom, 0px)); }
+@media (max-width: 700px) { :global(body:has(.audio-dock)) .widget, :global(body:has(.audio-player)) .widget { bottom: calc(max(140px, calc(env(safe-area-inset-bottom) + 140px)) + var(--newsletter-viewport-bottom, 0px)); } }
+.trigger { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 0; height: 48px; width: max-content; min-width: 48px; padding: 0 14px; overflow: hidden; border: 0; border-radius: 24px; background: var(--ice); color: var(--navy); cursor: pointer; box-shadow: 0 4px 20px #131D2A33; transition: gap 260ms cubic-bezier(.22,1,.36,1), opacity 130ms ease; white-space: nowrap; }
+.trigger svg { width: 20px; height: 20px; flex: none; }
+.trigger span { max-width: 0; overflow: hidden; opacity: 0; font-size: 13px; transition: max-width 260ms cubic-bezier(.22,1,.36,1), opacity 120ms ease; }
+.trigger:focus-visible, .close:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ice); }
+@media (hover:hover) and (pointer:fine) { .widget:not([data-open='true']) .trigger:hover { gap: 10px; } .widget:not([data-open='true']) .trigger:hover span { max-width: 10em; opacity: 1; } }
+.trigger:focus-visible { gap: 10px; }
+.trigger:focus-visible span { max-width: 10em; opacity: 1; }
+.widget[data-open='true'] .trigger { opacity: 0; pointer-events: none; }
+.widget[data-scrolled='false'] .trigger { opacity: 0; visibility: hidden; pointer-events: none; }
+.surface { position: absolute; left: 0; bottom: 0; width: 48px; height: 48px; border-radius: 24px; background: var(--ice); box-shadow: 0 16px 46px #131D2A45; pointer-events: none; transition: width 500ms cubic-bezier(.2,.85,.2,1), height 500ms cubic-bezier(.2,.85,.2,1), border-radius 500ms cubic-bezier(.2,.85,.2,1), opacity 160ms ease; opacity: 0; }
+.widget[data-open='true'] .surface { width: min(385px, calc(100vw - 48px)); height: 280px; border-radius: 16px; opacity: 1; }
+.panel { position: absolute; left: 0; bottom: 0; width: min(385px, calc(100vw - 48px)); height: 280px; padding: 26px 28px 24px; opacity: 0; visibility: hidden; transform: translateY(8px) scale(.97); transform-origin: 24px calc(100% - 24px); transition: opacity 150ms ease, transform 360ms cubic-bezier(.2,.85,.2,1), visibility 0s linear 400ms; }
+.widget[data-open='true'] .panel { opacity: 1; visibility: visible; transform: none; transition: opacity 230ms ease 150ms, transform 420ms cubic-bezier(.2,.85,.2,1), visibility 0s; }
+@media (min-width: 1024px) { .widget[data-open='true']:not([data-keyboard='true']) .surface, .widget[data-open='true']:not([data-keyboard='true']) .panel { height: 245px; } }
+.close { position: absolute; right: 14px; top: 12px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
+.close svg { width: 19px; height: 19px; }
+.eyebrow { padding-bottom: 10px; border-bottom: 1px solid #131D2A80; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--navy); }
+.panel h2 { margin: 20px 0 12px; font-size: clamp(22px, 7vw, 27px); line-height: 1.04; font-weight: 400; letter-spacing: -.035em; }
+.panel p { max-width: 260px; margin: 0 0 20px; color: var(--navy); font-size: 13px; line-height: 1.5; }
+.field { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 4px 0 13px; border: 1px solid #131D2A66; border-radius: 10px; background: #94B0DA33; }
+.field input { min-width: 0; flex: 1; border: 0; background: transparent; color: var(--navy); font: inherit; font-size: 13px; }
+.field input::placeholder { color: var(--navy); opacity: 1; }
+.field button { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; border-radius: 7px; background: var(--periwinkle); color: var(--navy); font: inherit; font-size: 12px; white-space: nowrap; }
+.field button svg { width: 15px; height: 15px; }
+.panel small { display: block; margin-top: 7px; color: var(--navy); font-size: 11px; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) { .widget { left: max(16px, env(safe-area-inset-left)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--newsletter-viewport-bottom, 0px)); } .widget[data-open='true'] .surface, .panel { width: min(385px, calc(100vw - 32px)); height: 245px; } .field input { font-size: 16px; } }
+/* Constrain both layers together while the keyboard covers the layout viewport. */
+.widget[data-open='true'][data-keyboard='true'] { bottom: var(--newsletter-keyboard-bottom); }
+:global(body:has(.audio-dock)) .widget[data-open='true'][data-keyboard='true'], :global(body:has(.audio-player)) .widget[data-open='true'][data-keyboard='true'] { bottom: var(--newsletter-keyboard-bottom); }
+.widget[data-open='true'][data-keyboard='true'] .surface, .widget[data-open='true'][data-keyboard='true'] .panel { height: min(280px, var(--newsletter-visible-height)); }
+@media (max-width: 600px) { .widget[data-open='true'][data-keyboard='true'] .surface, .widget[data-open='true'][data-keyboard='true'] .panel { height: min(245px, var(--newsletter-visible-height)); } }
+.widget[data-open='true'][data-keyboard='true'] .panel { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) { .trigger, .trigger span, .surface, .panel, .widget[data-open='true'] .panel { transition: none; transform: none; } }

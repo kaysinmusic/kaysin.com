@@ -1,71 +1,79 @@
 ---
-import WordmarkDraw from '../components/WordmarkDraw.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SmoothScroll from '../components/SmoothScroll.jsx';
+import ArtistHero from '../components/ArtistHero.jsx';
+import RecordShelf from '../components/RecordShelf.jsx';
+import TourDates from '../components/TourDates.astro';
 
-const links = [
-  { label: 'Instagram', href: 'https://www.instagram.com/kaysin/' },
-  { label: 'Spotify', href: 'https://open.spotify.com/artist/10mZhaOPNKtQfg46DptrBU' },
-  { label: 'SoundCloud', href: 'https://soundcloud.com/kaysin' },
-];
+import LiveSet from '../components/LiveSet.jsx';
+import AboutSection from '../components/AboutSection.jsx';
+import Footer from '../components/Footer.jsx';
+import Newsletter from '../components/Newsletter.jsx';
+import PlaylistEmbed from '../components/PlaylistEmbed.astro';
+import { site } from '../data/site.js';
+import { about } from '../data/about.js';
+const artistSchema = { '@context': 'https://schema.org', '@type': 'MusicGroup', name: site.artist, url: new URL('/', Astro.site).href, image: new URL('/images/kaysin-share-v1.jpg', Astro.site).href, sameAs: [site.instagram, site.spotify, site.beatport, site.soundcloud, site.youtube, site.threads, site.twitter], description: about[0] };
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Kaysin. Coming soon." />
-    <meta name="theme-color" content="#10101c" />
-    <link rel="icon" type="image/png" href="/icon.png" />
-    <title>Kaysin — Coming soon</title>
-  </head>
-  <body>
-    <main class="stage">
-      <picture class="stage-image" aria-hidden="true">
-        <source media="(max-width: 600px)" srcset="/images/booth-red.webp" />
-        <img src="/images/live-still.jpg" alt="" />
-      </picture>
-      <div class="shade" aria-hidden="true"></div>
-      <div class="content">
-        <header>
-          <h1><WordmarkDraw /></h1>
-          <p class="role">DJ · Producer · A&amp;R</p>
-        </header>
-        <div class="announcement">
-          <p class="message">Coming soon</p>
-          <nav aria-label="Kaysin on social and music platforms">
-            {links.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
-          </nav>
+<SiteLayout jsonLd={artistSchema} preloadHero={true}>
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.dataset.kaysinIntro = 'play';
+      setTimeout(function () {
+        if (document.documentElement.dataset.kaysinIntro === 'play') delete document.documentElement.dataset.kaysinIntro;
+      }, 6000);
+    }
+  </script>
+  <SmoothScroll client:load />
+  <a class="skip-link" href="#music">Skip to music</a>
+  <main id="top" data-edition="v6">
+    <ArtistHero client:load />
+    <RecordShelf client:load />
+    <section class="live-section page-gutter" id="live">
+      <div class="section-heading"><h2>Listen</h2><a href="https://soundcloud.com/kaysin/sets/mixes-and-live-sets" target="_blank" rel="noreferrer">More sets &amp; mixes on SoundCloud<svg class="external-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18L18 6M18 6H10M18 6V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></div>
+      <div class="live-grid">
+        <LiveSet client:load />
+        <div class="live-aside">
+          <PlaylistEmbed />
         </div>
+        <div class="live-shows" id="shows" style="scroll-margin-top: 90px"><h2>Shows</h2><p>See where Kaysin is playing next.</p><TourDates /></div>
       </div>
-    </main>
-  </body>
-</html>
-<style>
-  @font-face { font-family: Istok; src: url('/fonts/istok-regular.ttf') format('truetype'); font-display: swap; }
-  :global(*) { box-sizing: border-box; }
-  :global(html) { background: #10101c; color: #fff; font-family: Istok, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  :global(body) { margin: 0; }
-  .stage { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #10101c; }
-  .stage-image, .stage-image img, .shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .stage-image { z-index: -2; }
-  .stage-image img { object-fit: cover; object-position: center 48%; }
-  .shade { z-index: -1; background: linear-gradient(180deg, rgba(9,9,17,.70) 0%, rgba(10,9,17,.12) 35%, rgba(10,9,17,.18) 55%, rgba(9,9,17,.88) 100%); }
-  .content { min-height: 100vh; min-height: 100svh; padding: max(42px, env(safe-area-inset-top)) max(5vw, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(5vw, env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: space-between; gap: 180px; }
-  header h1 { margin: 0; line-height: 0; }
-  h1 img { display: block; width: clamp(220px, 30vw, 410px); height: auto; }
-  .role { margin: 18px 0 0; font-size: 14px; letter-spacing: .07em; text-transform: uppercase; }
-  .message { margin: 0 0 17px; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -.025em; }
-  nav { display: flex; align-items: center; flex-wrap: wrap; column-gap: 30px; }
-  nav a { display: inline-flex; min-height: 44px; align-items: center; color: #fff; font-size: 15px; text-decoration-color: rgba(255,255,255,.55); text-underline-offset: 5px; text-decoration-thickness: 1px; }
-  a:focus-visible { outline: 2px solid #b5b9ec; outline-offset: 4px; }
-  @media (hover: hover) { nav a:hover { color: #c2c6ff; text-decoration-color: currentColor; } }
-  @media (max-width: 600px) {
-    .stage-image img { object-position: center center; }
-    .shade { background: linear-gradient(180deg, rgba(9,9,17,.77) 0%, rgba(10,9,17,.12) 32%, rgba(10,9,17,.08) 50%, rgba(9,9,17,.91) 100%); }
-    .content { padding: max(32px, env(safe-area-inset-top)) max(25px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(25px, env(safe-area-inset-left)); gap: 160px; }
-    h1 img { width: min(67vw, 290px); }
-    .role { margin-top: 14px; font-size: 13px; }
-    .message { font-size: 32px; margin-bottom: 12px; }
-    nav { column-gap: 23px; }
-    nav a { font-size: 14px; }
-  }
-</style>
+    </section>
+    <AboutSection />
+  </main>
+  <Footer />
+  <Newsletter client:load />
+</SiteLayout>
+<script>
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const animations: Animation[] = [];
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  const rise = [{ opacity: 0, transform: 'translateY(35px)' }, { opacity: 1, transform: 'translateY(0)' }];
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (preference.matches) continue;
+      const root = entry.target;
+      const run = (selector: string, frames: Keyframe[], delay = 0, duration = 900) => {
+        root.querySelectorAll(selector).forEach((node, i) => animations.push(node.animate(frames, { duration, delay: delay + i * 120, easing: ease, fill: 'backwards' })));
+      };
+      if (root.id === 'live') {
+        run('.live-grid > astro-island', [{ clipPath: 'inset(100% 0 0)' }, { clipPath: 'inset(0)' }], 0, 1150);
+        run('.section-heading, .live-aside', rise, 150);
+      } else if (root.id === 'about') {
+        run('.about-heading', rise);
+        run('.about-copy > p', rise, 150, 800);
+        run('.about-photo', [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1)' }], 200, 1000);
+      } else {
+        run('.records-top', rise);
+        run('article', rise, 100, 900);
+      }
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('#live, #about, #music').forEach(section => {
+    if (section.getBoundingClientRect().top >= innerHeight) observer.observe(section);
+  });
+  preference.addEventListener('change', () => {
+    if (preference.matches) animations.forEach(animation => animation.cancel());
+  });
+</script>

@@ -1,0 +1,68 @@
+---
+import { siSpotify } from 'simple-icons';
+import { site } from '../data/site.js';
+const { compact = false } = Astro.props;
+---
+<section class="spotify-catalog page-gutter" data-compact={compact ? 'true' : 'false'} aria-label="Spotify releases">
+  <div class="spotify-heading"><h2>{compact ? 'Latest on Spotify' : 'All releases on Spotify'}</h2><a href={site.spotify} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d={siSpotify.path}></path></svg><span>Spotify</span></a></div>
+  <p class="spotify-catalog-status" role="status">Loading Spotify releases…</p>
+  <ul class="spotify-catalog-grid" role="list"></ul>
+  {!compact && <div class="spotify-paging" hidden><button type="button" data-direction="previous">Previous</button><span></span><button type="button" data-direction="next">Next</button></div>}
+  <noscript><p>Enable JavaScript to see Spotify releases, or <a href={site.spotify}>open Kaysin on Spotify</a>.</p></noscript>
+</section>
+<script>
+  for (const section of document.querySelectorAll('.spotify-catalog')) {
+    const status = section.querySelector('.spotify-catalog-status');
+    const grid = section.querySelector('.spotify-catalog-grid');
+    const paging = section.querySelector('.spotify-paging');
+    const compact = section.getAttribute('data-compact') === 'true';
+    let items = []; let page = 0;
+    const pageSize = compact ? 3 : 20;
+    function render() {
+      grid.replaceChildren();
+      for (const item of items.slice(page * pageSize, (page + 1) * pageSize)) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.spotify; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        if (item.art) { const img = document.createElement('img'); img.src = item.art; img.alt = `${item.title} cover artwork`; img.loading = 'lazy'; img.width = 640; img.height = 640; link.append(img); }
+        const title = document.createElement('strong'); title.textContent = item.title; link.append(title);
+        const artists = document.createElement('span'); artists.textContent = item.artists.join(', '); link.append(artists);
+        const date = document.createElement('span'); date.textContent = item.date; link.append(date);
+        li.append(link); grid.append(li);
+      }
+      if (paging) {
+        paging.hidden = items.length <= pageSize;
+        paging.querySelector('span').textContent = `${page + 1} / ${Math.ceil(items.length / pageSize)}`;
+        paging.querySelector('[data-direction="previous"]').disabled = page === 0;
+        paging.querySelector('[data-direction="next"]').disabled = (page + 1) * pageSize >= items.length;
+      }
+    }
+    paging?.addEventListener('click', event => {
+      const direction = event.target.closest('button')?.dataset.direction;
+      if (!direction) return;
+      page += direction === 'next' ? 1 : -1; render();
+    });
+    fetch('/api/spotify/releases').then(response => { if (!response.ok) throw new Error('Unavailable'); return response.json(); }).then(data => {
+      if (!Array.isArray(data.releases)) throw new Error('Invalid response');
+      items = data.releases.filter(item => item.spotify && item.title).sort((a, b) => b.date.localeCompare(a.date));
+      status.textContent = items.length ? (data.stale ? 'Showing the most recently available Spotify catalog.' : '') : 'No releases are currently available on Spotify.';
+      render();
+    }).catch(() => { status.textContent = 'Spotify releases are temporarily unavailable. Open Spotify to browse.'; });
+  }
+</script>
+<style is:global>
+  .spotify-catalog { padding-top: clamp(40px, 6vw, 90px); padding-bottom: clamp(40px, 6vw, 90px); color: var(--ice); background: var(--navy); }
+  .spotify-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .spotify-heading h2 { font-size: clamp(2rem, 4vw, 4rem); }
+  .spotify-heading a { display: inline-flex; gap: 7px; align-items: center; color: inherit; }
+  .spotify-catalog-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px; padding: 0; margin: 28px 0 0; list-style: none; }
+  .spotify-catalog-grid a { color: inherit; display: flex; flex-direction: column; gap: 5px; text-decoration: none; overflow-wrap: anywhere; }
+  .spotify-catalog-grid img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 8px; margin-bottom: 8px; }
+  .spotify-catalog-grid span { font-size: .85rem; }
+  .spotify-paging { margin-top: 24px; display: flex; align-items: center; gap: 20px; }
+  .spotify-paging[hidden] { display: none; }
+  .spotify-paging button { color: inherit; border: 1px solid; padding: 10px; }
+  .spotify-paging button:disabled { opacity: .45; }
+  @media (max-width: 760px) { .spotify-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .spotify-catalog-grid img { border-radius: 4px; } }
+  @media (max-width: 520px) { .spotify-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

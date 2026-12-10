@@ -1,3 +1,9 @@
 node_modules/
-dist/
+.next/
+out/
+.wrangler/
+.env*
+*.log
 .astro/
+dist/
+.dev.vars*

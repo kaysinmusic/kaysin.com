@@ -1,0 +1,62 @@
+---
+import { site } from '../data/site.js';
+const embedUrl = site.spotifyPlaylist.replace('/playlist/', '/embed/playlist/');
+---
+<div class="playlist-panel">
+  <div class="playlist-frame" data-playlist-frame>
+    <div class="playlist-placeholder" data-playlist-placeholder>
+      <span class="playlist-spinner" aria-hidden="true"></span>
+      <span role="status" data-playlist-status>Playlist</span>
+      <a href={site.spotifyPlaylist} target="_blank" rel="noopener noreferrer">Open on Spotify</a>
+    </div>
+    <iframe title="Kaysin’s Cuts on Spotify" data-src={embedUrl} allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" tabindex="-1"></iframe>
+    <noscript><style>.playlist-frame .playlist-placeholder { display: none; } .playlist-frame noscript iframe { position: absolute; inset: 0; }</style><iframe title="Kaysin’s Cuts on Spotify" src={embedUrl} loading="lazy" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></noscript>
+  </div>
+  <div class="playlist-caption"><h3>Kaysin’s Cuts</h3><a href={site.spotifyPlaylist} target="_blank" rel="noreferrer">Open the playlist<svg class="external-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18L18 6M18 6H10M18 6V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-playlist-frame]').forEach((container) => {
+    const frame = container.querySelector<HTMLIFrameElement>('iframe[data-src]');
+    const status = container.querySelector<HTMLElement>('[data-playlist-status]');
+    if (!frame || !status || !frame.dataset.src) return;
+    let started = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const start = () => {
+      if (started) return;
+      started = true;
+      container.dataset.state = 'loading';
+      status.textContent = 'Loading playlist…';
+      timer = setTimeout(() => {
+        container.dataset.state = 'timeout';
+        status.textContent = 'The playlist is taking longer than expected.';
+      }, 15000);
+      frame.addEventListener('load', () => {
+        clearTimeout(timer);
+        container.dataset.state = 'loaded';
+        frame.removeAttribute('tabindex');
+        status.textContent = '';
+      }, { once: true });
+      frame.src = frame.dataset.src!;
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); start(); }
+      }, { rootMargin: '300px' });
+      observer.observe(container);
+    } else start();
+  });
+</script>
+<style>
+  .playlist-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 352px; border-radius: 6px; overflow: hidden; background: var(--navy); }
+  .playlist-frame > iframe { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; border: 0; visibility: hidden; }
+  .playlist-frame[data-state='loaded'] > iframe { visibility: visible; }
+  .playlist-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; color: var(--ice); font-size: 14px; text-align: center; }
+  .playlist-placeholder a { color: inherit; text-underline-offset: 3px; }
+  .playlist-spinner { display: none; width: 26px; height: 26px; border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor; border-radius: 50%; }
+  .playlist-frame[data-state='loading'] .playlist-spinner { display: block; }
+  @media (prefers-reduced-motion: no-preference) { .playlist-spinner { animation: playlist-spin .8s linear infinite; } }
+  @keyframes playlist-spin { to { transform: rotate(360deg); } }
+  .playlist-frame[data-state='loaded'] .playlist-placeholder { display: none; }
+  .playlist-frame[data-state='timeout'] .playlist-spinner { display: none; }
+  noscript iframe { display: block; width: 100%; height: 100%; min-height: 352px; border: 0; }
+</style>
