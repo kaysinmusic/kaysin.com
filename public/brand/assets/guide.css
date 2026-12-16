@@ -527,8 +527,8 @@ a { color: inherit; }
   .g-tile { padding: 18px; }
   .g-spec-main .name { font-size: clamp(40px, 11vw, 64px); }
 
-  /* pager labels stay readable */
-  .g-pager a { padding: 18px 16px; }
+  /* pager labels stay readable, and keep the floating nav from covering the arrows */
+  .g-pager a { padding: 18px 16px calc(28px + 88px + env(safe-area-inset-bottom)); }
 }
 
 
