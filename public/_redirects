@@ -4,3 +4,7 @@
 /shows/ /#shows 301
 /tour /#shows 301
 /tour/ /#shows 301
+
+/guidelines /brand/ 301
+/guidelines/ /brand/ 301
+/guidelines/* /brand/:splat 301

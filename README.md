@@ -10,7 +10,7 @@ Developers who need a local environment can use Node.js 22.23.4 or newer, then `
 
 GitHub is connected to the Cloudflare deployment workflow. Confirm the branch and deployment target before pushing or merging, as a push may publish changes. To retain the live Spotify catalog, the Worker must use `worker/spotify.mjs` as its entry point, bind `dist/` as `ASSETS`, and route `/api/*` through the Worker first. Verify the actual Cloudflare settings before changing them.
 
-Client guides: [Website Editing Guide](docs/Kaysin-Website-Editing-Guide.md), [AI Editing Guide](docs/AI-EDITING-GUIDE.md), and the [Brand Guidelines](https://kaysin.com/guidelines/).
+Client guides: [Website Editing Guide](docs/Kaysin-Website-Editing-Guide.md), [AI Editing Guide](docs/AI-EDITING-GUIDE.md), and the [Brand Guidelines](https://kaysin.com/brand/).
 
 ## SEO and production cutover
 

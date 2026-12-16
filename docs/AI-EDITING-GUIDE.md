@@ -1,6 +1,6 @@
 # Kaysin website: AI editing guide
 
-A technical guide for an AI coding assistant working in the Kaysin website repository. For nontechnical editing requests, start with [Kaysin Website Editing Guide](Kaysin-Website-Editing-Guide.md). The visual identity and downloadable brand files are at [kaysin.com/guidelines/](https://kaysin.com/guidelines/).
+A technical guide for an AI coding assistant working in the Kaysin website repository. For nontechnical editing requests, start with [Kaysin Website Editing Guide](Kaysin-Website-Editing-Guide.md). The visual identity and downloadable brand files are at [kaysin.com/brand/](https://kaysin.com/brand/).
 
 ## Ground rules
 
@@ -39,7 +39,7 @@ No local Node.js, npm, dependency installation, development server, or local bui
 | Newsletter | `src/components/Newsletter.jsx`, `Footer.jsx` and their CSS modules |
 | Global styles | `src/globals.css`, `src/hybrid.css`, `src/interactions.css` |
 | Media and fonts | `public/images/`, `public/videos/`, `public/fonts/` |
-| Brand guidelines | `public/guidelines/` |
+| Brand guidelines | `public/brand/` |
 | Spotify catalog and release policy | `worker/spotify.mjs`, `worker/catalog-policy.mjs`, fallback JSON files in `worker/` |
 | Metadata and sitemap | `src/layouts/SiteLayout.astro`, `src/pages/sitemap.xml.js`, `astro.config.mjs`, `public/robots.txt` |
 
@@ -51,7 +51,7 @@ The visible About section uses `src/data/about.js`, not the older bio values in 
 - Preserve the menu's keyboard and touch behavior and reduced-motion support. The menu button and large overlay links are separate elements; do not change one when asked about the other.
 - Keep existing audio players coordinated, the newsletter behavior intact, and the Bandsintown fallback link available. Update show dates in Bandsintown rather than inventing them in code.
 - The Music page and homepage use a Spotify catalog with a saved fallback and release-specific rules. Spotify can rate-limit requests; do not guess remixes or repeatedly retry when rate-limited. Verify changes against the exact release and track.
-- `public/guidelines/brand.md` is the concise brand reference. Fonts, artwork and other resources are linked from the brand guidelines.
+- `public/brand/brand.md` is the concise brand reference. Fonts, artwork and other resources are linked from the brand guidelines.
 
 ## Publishing and metadata
 

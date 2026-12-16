@@ -1,5 +1,5 @@
 // Kaysin brand guidelines — content source. Edit this file, then rebuild:
-// node ~/.agents/skills/brand-guidelines/template/build.mjs public/guidelines/brand.config.mjs
+// node ~/.agents/skills/brand-guidelines/template/build.mjs public/brand/brand.config.mjs
 // The generated HTML in this folder is output, not source.
 
 const ARCHIVO = "'Archivo', system-ui, sans-serif";
@@ -10,12 +10,12 @@ export default {
   description: 'How Kaysin looks and sounds: wordmark, color, type, motion, photography and voice.',
   updated: '2026-12-06',
   overview: 'Kaysin is a Los Angeles DJ and producer, and A&R for Lee Foss’ Repopulate Mars, South of Saturn and North of Neptune. This guide covers the look and sound of the night the music lives in.',
-  base: '/guidelines/',
+  base: '/brand/',
   publicDir: '..',
   chip: '/icon.png',
   heroLogo: '/images/wordmark-white.svg',
   favicon: '/icon.png',
-  brandFile: '/guidelines/brand.md',
+  brandFile: '/brand/brand.md',
   preload: ['/fonts/archivo-normal-latin.woff2', '/fonts/istok-regular.ttf'],
   fonts: [
     { family: 'Archivo', src: '/fonts/archivo-normal-latin.woff2', weight: '100 900' },
@@ -83,7 +83,7 @@ export default {
           ] },
         },
         { id: 'about-guide', label: 'About this guide', body: 'For anyone making something with Kaysin’s name on it: a flyer, a release page, a social post, a stage visual. Use the colors, type, wordmark and voice exactly as they are set out here.' },
-        { id: 'for-ai', label: 'For AI', body: 'Designing with AI? Give it this guide’s brand file: <a href="/guidelines/brand.md">/guidelines/brand.md</a>. It holds every rule and links to every file.' },
+        { id: 'for-ai', label: 'For AI', body: 'Designing with AI? Give it this guide’s brand file: <a href="/brand/brand.md">/brand/brand.md</a>. It holds every rule and links to every file.' },
       ],
     },
     {
@@ -310,9 +310,9 @@ export default {
             { name: 'Archivo black 125%', href: '/fonts/archivo-125-900-latin.woff2', desc: 'Stretched menu cut, OFL licence' },
             { name: 'Istok Web regular', href: '/fonts/istok-regular.ttf', desc: 'TTF, OFL licence' },
             { name: 'Istok Web bold', href: '/fonts/istok-bold.ttf', desc: 'TTF, OFL licence' },
-            { name: 'Palette', href: '/guidelines/palette.css', desc: 'The three colors as custom properties' },
-            { name: 'Palette data', href: '/guidelines/palette.json', desc: 'Colors, ratios and proportion as JSON' },
-            { name: 'Brand file for AI', href: '/guidelines/brand.md', desc: 'Every rule in one markdown file' },
+            { name: 'Palette', href: '/brand/palette.css', desc: 'The three colors as custom properties' },
+            { name: 'Palette data', href: '/brand/palette.json', desc: 'Colors, ratios and proportion as JSON' },
+            { name: 'Brand file for AI', href: '/brand/brand.md', desc: 'Every rule in one markdown file' },
           ] },
         },
         { id: 'epk', label: 'Press kit', body: 'The client-approved EPK lives on Dropbox — use the current link from the project data rather than a copy. Live dates come from Bandsintown; never invent tour dates.' },
