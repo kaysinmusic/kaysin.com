@@ -1,0 +1,14 @@
+{
+  // Production site (kaysin.com), deployed by Workers Builds (`npx wrangler deploy`).
+  // Static assets only: the live kaysin-com Worker has no script. Keeping this
+  // file here stops wrangler from running its interactive Astro onboarding
+  // (`astro add cloudflare`), which fails on the pinned astro 7.4.5.
+  "name": "kaysin-com",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
