@@ -197,7 +197,7 @@ export default {
         { id: 'overview', label: 'Overview', body: 'Small interactions are quick. The menu opens like a light coming on; the wordmark draws on each homepage load. Reduced motion skips the intro.' },
         { id: 'curve', label: 'Curve', body: 'One curve everywhere — fast out, soft landing. The nav underline uses it and so should everything new.', show: { type: 'curve', bezier: [0.23, 1, 0.32, 1], note: 'Fast out, soft landing — the expo-out family' } },
         {
-          id: 'timings', label: 'Timings', body: 'Small interactions are quick. The 5.2-second hero entrance is the exception. Click a lane to play it again.',
+          id: 'timings', label: 'Timings', body: 'Small interactions are quick. The 4.2-second hero entrance is the exception. Click a lane to play it again.',
           show: { type: 'lanes', items: [
             { ms: 120, use: 'Pressed states on buttons and chips' },
             { ms: 150, use: 'Catalogue row and play-button hovers' },

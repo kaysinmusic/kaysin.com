@@ -47,7 +47,7 @@ The visible About section uses `src/data/about.js`, not the older bio values in 
 
 ## Preserve the experience
 
-- Keep the full-bleed hero and existing video, poster and CTA styling unless explicitly asked to change them. The wordmark is six inline SVG paths: its 5.2-second entrance runs on homepage loads, with a Skip control, reduced-motion handling and a no-JavaScript fallback.
+- Keep the full-bleed hero and existing video, poster and CTA styling unless explicitly asked to change them. The wordmark is six inline SVG paths: its 4.2-second entrance runs on homepage loads, with a Skip control, reduced-motion handling and a no-JavaScript fallback. The hero video is held on its opening frame while the wordmark draws, then plays from the start as the entrance reveals it, so the opening pull-back shot stays in view.
 - Preserve the menu's keyboard and touch behavior and reduced-motion support. The menu button and large overlay links are separate elements; do not change one when asked about the other.
 - Keep existing audio players coordinated, the newsletter behavior intact, and the Bandsintown fallback link available. Update show dates in Bandsintown rather than inventing them in code.
 - The Music page and homepage use a Spotify catalog with a saved fallback and release-specific rules. Spotify can rate-limit requests; do not guess remixes or repeatedly retry when rate-limited. Verify changes against the exact release and track.

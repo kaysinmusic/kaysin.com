@@ -189,8 +189,8 @@ html { scrollbar-gutter: stable; }
 }
 
 /* Hero entrance: the wordmark draws as outlines, fills, then lifts into place.
-   Ported from the approved hero entrance reference. Plays once per session. */
-.hero-layout-full { --intro-d: 5.2s; }
+   Ported from the approved hero entrance reference. Plays on every homepage load. */
+.hero-layout-full { --intro-d: 4.2s; }
 .hero-layout-full .hero-logo svg { display: block; width: 100%; height: auto; overflow: visible; opacity: .8; }
 .hero-layout-full .hero-glyph { fill: #fff; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
 .hero-skip { position: absolute; z-index: 3; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: rgb(220 237 255 / .68); font: inherit; font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }

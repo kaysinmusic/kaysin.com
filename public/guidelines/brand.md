@@ -50,9 +50,11 @@ micro 10–11px uppercase +0.025em for service links.
 
 One curve: `cubic-bezier(.23, 1, .32, 1)` — fast out, soft landing. Hovers 140–220ms,
 nav underline 170ms, pressed states 120ms. Lenis smooth scroll sitewide; the mobile menu
-opens with a circular clip-path reveal from the trigger. The 5.2-second hero wordmark
-entrance plays on each homepage load and offers a Skip control. With reduced motion,
-the intro is skipped. Small interface transitions stay quick; the hero entrance is the exception.
+opens with a circular clip-path reveal from the trigger. The 4.2-second hero wordmark
+entrance plays on each homepage load and offers a Skip control. The hero video waits on
+its opening frame while the wordmark draws, then plays from the start as the entrance
+reveals it. With reduced motion, the intro is skipped. Small interface transitions stay
+quick; the hero entrance is the exception.
 
 ## Voice
 

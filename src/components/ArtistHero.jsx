@@ -11,6 +11,12 @@ const track = releases[0];
 const title = record => record.displayTitle || record.title.split(' feat. ')[0];
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
+// Keep in step with --intro-d and the 30% intro-media fade in src/hero-menu.css.
+// The hero clip waits on its opening frame while the wordmark draws, then plays
+// from the start as its layer fades in so the opening pull-back shot is seen.
+const INTRO_MS = 4200;
+const INTRO_VIDEO_START_MS = Math.round(INTRO_MS * 0.3);
+
 function PlayIcon({ playing }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true">{playing ? <path fill="currentColor" d="M7 5h4v14H7zM14 5h4v14h-4z" /> : <path fill="currentColor" d="m8 5 11 7-11 7Z" />}</svg>;
 }
@@ -18,6 +24,7 @@ function PlayIcon({ playing }) {
 export default function ArtistHero() {
   const audio = useRef(null);
   const hero = useRef(null);
+  const video = useRef(null);
   const [intro, setIntro] = useState(false);
   const releaseTimer = useRef(null);
   const [pressedAnchor, setPressedAnchor] = useState(null);
@@ -49,16 +56,32 @@ export default function ArtistHero() {
     // Lift distance is measured so the wordmark starts vertically centred at any viewport height.
     const box = node.querySelector('.hero-logo')?.getBoundingClientRect();
     if (box) node.style.setProperty('--intro-lift', `${Math.max(0, (window.innerHeight - box.height) / 2 - box.top)}px`);
+    // Hold the clip on its opening frame; it must not pull back behind the intro.
+    const clip = video.current;
+    if (clip) {
+      clip.pause();
+      try { clip.currentTime = 0; } catch { /* metadata has not arrived yet */ }
+    }
     const frame = requestAnimationFrame(() => node.classList.add('is-intro'));
-    const timer = window.setTimeout(() => setIntro(false), 5400);
+    const timer = window.setTimeout(() => setIntro(false), INTRO_MS + 200);
 
     setIntro(true);
     return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); node.classList.remove('is-intro'); };
   }, [motionAllowed]);
 
+  useEffect(() => {
+    if (!intro) return;
+    const clip = video.current;
+    if (!clip) return;
+    const timer = window.setTimeout(() => { clip.play().catch(() => {}); }, INTRO_VIDEO_START_MS);
+    return () => window.clearTimeout(timer);
+  }, [intro]);
+
   function skipIntro() {
     hero.current?.classList.add('is-skipped');
     setIntro(false);
+    const clip = video.current;
+    if (clip?.paused) clip.play().catch(() => {});
   }
 
   useEffect(() => {
@@ -178,7 +201,7 @@ export default function ArtistHero() {
         <div className="hero-photo">
           <div className="hero-media" style={{ position: 'absolute', inset: 0 }}>
           <img src="/videos/abq-client-v2-poster.jpg" alt="" width="1920" height="1080" fetchPriority="high" />
-          {motionAllowed && !videoFailed && <video src="/videos/abq-client-v2-hero.mp4" poster="/videos/abq-client-v2-poster.jpg" autoPlay muted loop playsInline aria-hidden="true" onError={() => setVideoFailed(true)} />}
+          {motionAllowed && !videoFailed && <video ref={video} src="/videos/abq-client-v2-hero.mp4" poster="/videos/abq-client-v2-poster.jpg" autoPlay muted loop playsInline aria-hidden="true" onError={() => setVideoFailed(true)} />}
         </div>
           </div>
         <div className="hero-cta"><div className="hero-actions"><a className={`release-trigger tour-trigger${pressedAnchor === '#shows' ? ' is-pressed' : ''}`} href="#shows" onClick={event => openHeroAnchor(event, '#shows')}><span>Upcoming Shows</span><span className="release-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v15m-6-6 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span></a><a className={`release-trigger${pressedAnchor === '#music' ? ' is-pressed' : ''}`} href="#music" onClick={event => openHeroAnchor(event, '#music')}><span>Latest releases</span><span className="release-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v15m-6-6 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span></a></div></div>
